@@ -1,0 +1,161 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+
+{% block page_title %}Services{% endblock %}
+{% block page_title_inner %}Services{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <p class="text-muted mb-0">All services across clients</p>
+    </div>
+    <a href="{% url 'service_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Add Service
+    </a>
+</div>
+
+<!-- Filter Bar -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold mb-1 small text-muted">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label fw-semibold mb-1 small text-muted">Service Type</label>
+                <select name="type" class="form-select form-select-sm">
+                    <option value="">All Types</option>
+                    {% for val, label in service_type_choices %}
+                    <option value="{{ val }}" {% if type_filter == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                    <i class="bi bi-funnel me-1"></i> Filter
+                </button>
+            </div>
+            {% if status_filter or type_filter %}
+            <div class="col-12">
+                <a href="{% url 'service_list' %}" class="text-muted small">
+                    <i class="bi bi-x-circle me-1"></i>Clear filters
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Services Table -->
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Client</th>
+                        <th>Service Type</th>
+                        <th>Status</th>
+                        <th>Tax Year</th>
+                        <th>Start Date</th>
+                        <th>Completion Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for service in page_obj %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'client_detail' service.client.pk %}" class="text-decoration-none fw-semibold">
+                                {{ service.client.name }}
+                            </a>
+                            {% if service.client.business_name %}
+                            <br><small class="text-muted">{{ service.client.business_name }}</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ service.get_service_type_display }}</td>
+                        <td>
+                            {% if service.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% elif service.status == 'in_progress' %}
+                                <span class="badge bg-info text-dark">In Progress</span>
+                            {% elif service.status == 'completed' %}
+                                <span class="badge bg-success">Completed</span>
+                            {% elif service.status == 'cancelled' %}
+                                <span class="badge bg-secondary">Cancelled</span>
+                            {% else %}
+                                <span class="badge bg-light text-dark">{{ service.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ service.tax_year|default:"—" }}</td>
+                        <td>{{ service.start_date|date:"d M Y" }}</td>
+                        <td>{{ service.completion_date|date:"d M Y"|default:"—" }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'service_edit' service.pk %}" class="btn btn-sm btn-outline-secondary me-1" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'service_delete' service.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-tools fs-2 d-block mb-2"></i>
+                            No services found.
+                            {% if status_filter or type_filter %}
+                            <br><a href="{% url 'service_list' %}">Clear filters</a> to see all services.
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<nav class="mt-4" aria-label="Services pagination">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?status={{ status_filter }}&type={{ type_filter }}&page={{ page_obj.previous_page_number }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left"></i></span></li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item">
+                <a class="page-link" href="?status={{ status_filter }}&type={{ type_filter }}&page={{ num }}">{{ num }}</a>
+            </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?status={{ status_filter }}&type={{ type_filter }}&page={{ page_obj.next_page_number }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right"></i></span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

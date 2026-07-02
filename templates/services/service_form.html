@@ -1,0 +1,116 @@
+{% extends "base/base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_title_inner %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-tools me-2 text-primary"></i>{{ title }}
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if client_id %}
+                    <input type="hidden" name="client_id" value="{{ client_id }}">
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.client.id_for_label }}" class="form-label fw-semibold">
+                            Client <span class="text-danger">*</span>
+                        </label>
+                        {{ form.client }}
+                        {% if form.client.errors %}
+                        <div class="invalid-feedback d-block">{{ form.client.errors.as_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.service_type.id_for_label }}" class="form-label fw-semibold">
+                            Service Type <span class="text-danger">*</span>
+                        </label>
+                        {{ form.service_type }}
+                        {% if form.service_type.errors %}
+                        <div class="invalid-feedback d-block">{{ form.service_type.errors.as_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label fw-semibold">Status</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                            <div class="invalid-feedback d-block">{{ form.status.errors.as_text }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.tax_year.id_for_label }}" class="form-label fw-semibold">Tax Year</label>
+                            {{ form.tax_year }}
+                            <div class="form-text">{{ form.tax_year.help_text }}</div>
+                            {% if form.tax_year.errors %}
+                            <div class="invalid-feedback d-block">{{ form.tax_year.errors.as_text }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.start_date.id_for_label }}" class="form-label fw-semibold">
+                                Start Date <span class="text-danger">*</span>
+                            </label>
+                            {{ form.start_date }}
+                            {% if form.start_date.errors %}
+                            <div class="invalid-feedback d-block">{{ form.start_date.errors.as_text }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.completion_date.id_for_label }}" class="form-label fw-semibold">
+                                Completion Date
+                            </label>
+                            {{ form.completion_date }}
+                            {% if form.completion_date.errors %}
+                            <div class="invalid-feedback d-block">{{ form.completion_date.errors.as_text }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold">Notes</label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                        <div class="invalid-feedback d-block">{{ form.notes.errors.as_text }}</div>
+                        {% endif %}
+                    </div>
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="d-flex gap-2 justify-content-end">
+                        {% if service %}
+                        <a href="{% url 'client_detail' service.client.pk %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg me-1"></i> Cancel
+                        </a>
+                        {% elif client_id %}
+                        <a href="{% url 'client_detail' client_id %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg me-1"></i> Cancel
+                        </a>
+                        {% else %}
+                        <a href="{% url 'service_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg me-1"></i> Cancel
+                        </a>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i> Save Service
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

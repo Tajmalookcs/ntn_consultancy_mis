@@ -1,0 +1,377 @@
+{% extends "base/base.html" %}
+
+{% block page_title %}{{ client.name }}{% endblock %}
+{% block page_title_inner %}{{ client.name }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'client_list' %}">Clients</a></li>
+        <li class="breadcrumb-item active">{{ client.name }}</li>
+    </ol>
+</nav>
+
+<!-- Action Buttons -->
+<div class="d-flex justify-content-end gap-2 mb-4">
+    <a href="{% url 'client_edit' client.pk %}" class="btn btn-warning">
+        <i class="bi bi-pencil-fill me-1"></i> Edit
+    </a>
+    <a href="{% url 'client_delete' client.pk %}" class="btn btn-danger">
+        <i class="bi bi-trash-fill me-1"></i> Delete
+    </a>
+</div>
+
+<!-- Info + Summary Row -->
+<div class="row g-4 mb-4">
+    <!-- Client Info Card -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold"><i class="bi bi-person-circle me-2"></i>Client Information</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="text-muted small">Full Name</label>
+                        <p class="fw-semibold mb-0">{{ client.name }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted small">CNIC</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <code id="cnic-val">{{ client.cnic }}</code>
+                            <button class="btn btn-sm btn-outline-secondary py-0 px-1 copy-btn" data-target="cnic-val" title="Copy CNIC">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted small">NTN</label>
+                        <p class="fw-semibold mb-0">{{ client.ntn|default:"Not assigned" }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted small">STRN</label>
+                        <p class="fw-semibold mb-0">{{ client.strn|default:"Not assigned" }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted small">Business Name</label>
+                        <p class="fw-semibold mb-0">{{ client.business_name|default:"—" }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted small">Business Type</label>
+                        <p class="fw-semibold mb-0">{{ client.get_business_type_display }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted small">Mobile</label>
+                        <p class="fw-semibold mb-0">{{ client.mobile }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted small">Email</label>
+                        <p class="fw-semibold mb-0">{{ client.email|default:"—" }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted small">Filer Status</label>
+                        <p class="mb-0">
+                            {% if client.filer_status == 'active_filer' %}
+                                <span class="badge bg-success">Active Filer</span>
+                            {% elif client.filer_status == 'non_filer' %}
+                                <span class="badge bg-warning text-dark">Non-Filer</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted small">Date Added</label>
+                        <p class="fw-semibold mb-0">{{ client.date_added }}</p>
+                    </div>
+                    {% if client.address %}
+                    <div class="col-12">
+                        <label class="text-muted small">Address</label>
+                        <p class="fw-semibold mb-0">{{ client.address }}</p>
+                    </div>
+                    {% endif %}
+                    {% if client.notes %}
+                    <div class="col-12">
+                        <label class="text-muted small">Notes</label>
+                        <p class="mb-0 text-muted">{{ client.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FBR Credentials Card -->
+    {% if client.fbr_username or client.fbr_password %}
+    <div class="col-12">
+        <div class="card shadow-sm border-warning">
+            <div class="card-header fw-bold bg-warning bg-opacity-10">
+                <i class="bi bi-shield-lock-fill me-2 text-warning"></i>FBR IRIS Credentials
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="text-muted small">FBR Username</label>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <code id="fbr-user" class="fs-6">{{ client.fbr_username|default:"—" }}</code>
+                            {% if client.fbr_username %}
+                            <button class="btn btn-sm btn-outline-secondary copy-btn" data-target="fbr-user" title="Copy Username">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted small">FBR Password</label>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <code id="fbr-pass-text" class="fs-6">{{ client.fbr_password|default:"—" }}</code>
+                            {% if client.fbr_password %}
+                            <button class="btn btn-sm btn-outline-secondary copy-btn" data-target="fbr-pass-text" title="Copy Password">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Summary Card -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold"><i class="bi bi-bar-chart-fill me-2"></i>Summary</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span class="text-muted">Total Services</span>
+                    <span class="fw-bold">{{ total_services }}</span>
+                </div>
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span class="text-muted">Total Fee Charged</span>
+                    <span class="fw-bold">Rs. {{ total_fee|floatformat:0 }}</span>
+                </div>
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span class="text-muted">Total Paid</span>
+                    <span class="fw-bold text-success">Rs. {{ total_paid|floatformat:0 }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span class="text-muted">Balance Due</span>
+                    <span class="fw-bold {% if balance_due > 0 %}text-danger{% else %}text-success{% endif %}">
+                        Rs. {{ balance_due|floatformat:0 }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-footer d-grid gap-2">
+                {% if client.fbr_username and client.fbr_password %}
+                <button id="irisBtn" onclick="openIris({{ client.pk }})" class="btn btn-sm btn-warning fw-semibold">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Login to IRIS
+                </button>
+                {% endif %}
+                <a href="{% url 'service_create' %}?client_id={{ client.pk }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-circle me-1"></i> Add Service
+                </a>
+                <a href="{% url 'payment_create' %}?client_id={{ client.pk }}" class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-cash me-1"></i> Record Payment
+                </a>
+                <a href="{% url 'document_create' %}?client_id={{ client.pk }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-upload me-1"></i> Upload Document
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="card shadow-sm">
+    <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" id="clientTabs">
+            <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="tab" href="#services-tab">
+                    <i class="bi bi-tools me-1"></i> Services <span class="badge bg-secondary ms-1">{{ services.count }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#payments-tab">
+                    <i class="bi bi-cash-stack me-1"></i> Payments <span class="badge bg-secondary ms-1">{{ payments.count }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#documents-tab">
+                    <i class="bi bi-folder2-open me-1"></i> Documents <span class="badge bg-secondary ms-1">{{ documents.count }}</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+    <div class="card-body tab-content">
+
+        <!-- Services Tab -->
+        <div class="tab-pane fade show active" id="services-tab">
+            <div class="d-flex justify-content-end mb-3">
+                <a href="{% url 'service_create' %}?client_id={{ client.pk }}" class="btn btn-sm btn-success">
+                    <i class="bi bi-plus-circle me-1"></i> Add Service
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr><th>Service</th><th>Status</th><th>Tax Year</th><th>Start Date</th><th>Completion</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for s in services %}
+                        <tr>
+                            <td>{{ s.get_service_type_display }}</td>
+                            <td>
+                                {% if s.status == 'pending' %}<span class="badge bg-warning text-dark">Pending</span>
+                                {% elif s.status == 'in_progress' %}<span class="badge bg-info">In Progress</span>
+                                {% elif s.status == 'completed' %}<span class="badge bg-success">Completed</span>
+                                {% else %}<span class="badge bg-secondary">Cancelled</span>{% endif %}
+                            </td>
+                            <td>{{ s.tax_year|default:"—" }}</td>
+                            <td>{{ s.start_date }}</td>
+                            <td>{{ s.completion_date|default:"—" }}</td>
+                            <td>
+                                <a href="{% url 'service_edit' s.pk %}" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                                <a href="{% url 'service_delete' s.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted py-3">No services recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Payments Tab -->
+        <div class="tab-pane fade" id="payments-tab">
+            <div class="d-flex justify-content-end mb-3">
+                <a href="{% url 'payment_create' %}?client_id={{ client.pk }}" class="btn btn-sm btn-success">
+                    <i class="bi bi-plus-circle me-1"></i> Record Payment
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr><th>Service</th><th>Fee Charged</th><th>Amount Paid</th><th>Balance</th><th>Date</th><th>Method</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for p in payments %}
+                        <tr>
+                            <td>{{ p.service|default:"—" }}</td>
+                            <td>Rs. {{ p.fee_charged|floatformat:0 }}</td>
+                            <td>Rs. {{ p.amount_paid|floatformat:0 }}</td>
+                            <td class="{% if p.balance > 0 %}text-danger fw-bold{% else %}text-success{% endif %}">
+                                Rs. {{ p.balance|floatformat:0 }}
+                            </td>
+                            <td>{{ p.payment_date }}</td>
+                            <td>{{ p.get_payment_method_display }}</td>
+                            <td>
+                                <a href="{% url 'payment_edit' p.pk %}" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                                <a href="{% url 'payment_delete' p.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted py-3">No payments recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                    {% if payments %}
+                    <tfoot class="table-light fw-bold">
+                        <tr>
+                            <td>Total</td>
+                            <td>Rs. {{ total_fee|floatformat:0 }}</td>
+                            <td>Rs. {{ total_paid|floatformat:0 }}</td>
+                            <td class="{% if balance_due > 0 %}text-danger{% else %}text-success{% endif %}">Rs. {{ balance_due|floatformat:0 }}</td>
+                            <td colspan="3"></td>
+                        </tr>
+                    </tfoot>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+
+        <!-- Documents Tab -->
+        <div class="tab-pane fade" id="documents-tab">
+            <div class="d-flex justify-content-end mb-3">
+                <a href="{% url 'document_create' %}?client_id={{ client.pk }}" class="btn btn-sm btn-success">
+                    <i class="bi bi-upload me-1"></i> Upload Document
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr><th>Type</th><th>Title</th><th>Uploaded</th><th>Notes</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for d in documents %}
+                        <tr>
+                            <td><span class="badge bg-info text-dark">{{ d.get_document_type_display }}</span></td>
+                            <td>{{ d.title }}</td>
+                            <td>{{ d.uploaded_at|date:"d M Y" }}</td>
+                            <td>{{ d.notes|default:"—" }}</td>
+                            <td>
+                                <a href="{{ d.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-download"></i></a>
+                                <a href="{% url 'document_edit' d.pk %}" class="btn btn-sm btn-outline-warning"><i class="bi bi-pencil"></i></a>
+                                <a href="{% url 'document_delete' d.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">No documents uploaded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openIris(pk) {
+    const btn = document.getElementById('irisBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Opening IRIS...';
+
+    fetch(`/clients/${pk}/iris-login/`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.status === 'ok') {
+                btn.innerHTML = '<i class="bi bi-check-circle me-1"></i> IRIS Opened';
+                btn.classList.replace('btn-warning', 'btn-success');
+            } else {
+                btn.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i> ' + data.message;
+                btn.classList.replace('btn-warning', 'btn-danger');
+                btn.disabled = false;
+            }
+            setTimeout(() => {
+                btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Login to IRIS';
+                btn.classList.replace('btn-success', 'btn-warning');
+                btn.classList.replace('btn-danger', 'btn-warning');
+                btn.disabled = false;
+            }, 4000);
+        });
+}
+</script>
+<script>
+// Copy to clipboard
+document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+        const target = document.getElementById(this.dataset.target);
+        const text = target ? target.innerText.trim() : '';
+        if (!text) return;
+        navigator.clipboard.writeText(text).then(() => {
+            const icon = this.querySelector('i');
+            icon.className = 'bi bi-clipboard-check';
+            this.classList.replace('btn-outline-secondary', 'btn-outline-success');
+            setTimeout(() => {
+                icon.className = 'bi bi-clipboard';
+                this.classList.replace('btn-outline-success', 'btn-outline-secondary');
+            }, 1500);
+        });
+    });
+});
+
+</script>
+{% endblock %}

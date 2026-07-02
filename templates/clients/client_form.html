@@ -1,0 +1,156 @@
+{% extends "base/base.html" %}
+
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block page_title_inner %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'client_list' %}">Clients</a></li>
+        {% if is_edit %}
+        <li class="breadcrumb-item"><a href="{% url 'client_detail' client.pk %}">{{ client.name }}</a></li>
+        {% endif %}
+        <li class="breadcrumb-item active">{{ page_title }}</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm">
+    <div class="card-header fw-bold">
+        <i class="bi bi-person-fill me-2"></i>{{ page_title }}
+    </div>
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <!-- Personal Information -->
+            <h6 class="text-muted text-uppercase fw-bold border-bottom pb-2 mb-3">
+                <i class="bi bi-person me-1"></i> Personal Information
+            </h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">{{ form.name.label }} <span class="text-danger">*</span></label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">{{ form.cnic.label }} <span class="text-danger">*</span></label>
+                    {{ form.cnic }}
+                    <div class="form-text">Format: 12345-1234567-1</div>
+                    {% if form.cnic.errors %}<div class="text-danger small mt-1">{{ form.cnic.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">{{ form.mobile.label }} <span class="text-danger">*</span></label>
+                    {{ form.mobile }}
+                    {% if form.mobile.errors %}<div class="text-danger small mt-1">{{ form.mobile.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">{{ form.email.label }}</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">{{ form.address.label }}</label>
+                    {{ form.address }}
+                    {% if form.address.errors %}<div class="text-danger small mt-1">{{ form.address.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <!-- FBR IRIS Credentials -->
+            <h6 class="text-muted text-uppercase fw-bold border-bottom pb-2 mb-3">
+                <i class="bi bi-shield-lock me-1"></i> FBR IRIS Credentials
+            </h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">{{ form.fbr_username.label }}</label>
+                    {{ form.fbr_username }}
+                    <div class="form-text">Auto-filled from CNIC (editable)</div>
+                    {% if form.fbr_username.errors %}<div class="text-danger small mt-1">{{ form.fbr_username.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">{{ form.fbr_password.label }}</label>
+                    {{ form.fbr_password }}
+                    {% if form.fbr_password.errors %}<div class="text-danger small mt-1">{{ form.fbr_password.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <!-- Tax Identifiers -->
+            <h6 class="text-muted text-uppercase fw-bold border-bottom pb-2 mb-3">
+                <i class="bi bi-file-earmark-text me-1"></i> Tax Identifiers
+            </h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">{{ form.ntn.label }}</label>
+                    {{ form.ntn }}
+                    {% if form.ntn.errors %}<div class="text-danger small mt-1">{{ form.ntn.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">{{ form.strn.label }}</label>
+                    {{ form.strn }}
+                    {% if form.strn.errors %}<div class="text-danger small mt-1">{{ form.strn.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">{{ form.filer_status.label }}</label>
+                    {{ form.filer_status }}
+                    {% if form.filer_status.errors %}<div class="text-danger small mt-1">{{ form.filer_status.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <!-- Business Details -->
+            <h6 class="text-muted text-uppercase fw-bold border-bottom pb-2 mb-3">
+                <i class="bi bi-building me-1"></i> Business Details
+            </h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-8">
+                    <label class="form-label fw-semibold">{{ form.business_name.label }}</label>
+                    {{ form.business_name }}
+                    {% if form.business_name.errors %}<div class="text-danger small mt-1">{{ form.business_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">{{ form.business_type.label }}</label>
+                    {{ form.business_type }}
+                    {% if form.business_type.errors %}<div class="text-danger small mt-1">{{ form.business_type.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <!-- Notes -->
+            <h6 class="text-muted text-uppercase fw-bold border-bottom pb-2 mb-3">
+                <i class="bi bi-sticky me-1"></i> Notes
+            </h6>
+            <div class="mb-4">
+                {{ form.notes }}
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-save me-1"></i> Save Client
+                </button>
+                {% if is_edit %}
+                <a href="{% url 'client_detail' client.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                {% else %}
+                <a href="{% url 'client_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const cnicField = document.getElementById('{{ form.cnic.id_for_label }}');
+const usernameField = document.getElementById('{{ form.fbr_username.id_for_label }}');
+let userEdited = usernameField.value.trim() !== '';
+
+cnicField.addEventListener('input', function () {
+    if (userEdited) return;
+    usernameField.value = this.value.replace(/-/g, '');
+});
+
+usernameField.addEventListener('input', function () {
+    userEdited = this.value.trim() !== '';
+});
+</script>
+{% endblock %}

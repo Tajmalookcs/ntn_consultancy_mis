@@ -1,0 +1,309 @@
+/* NTN Consultancy MIS - Custom Styles */
+
+:root {
+    --sidebar-bg: #1a3a5c;
+    --sidebar-accent: #2d6a9f;
+    --sidebar-text: #ffffff;
+    --sidebar-hover: rgba(255, 255, 255, 0.1);
+    --sidebar-active: #2d6a9f;
+    --sidebar-width: 250px;
+    --main-bg: #f4f6f9;
+    --card-bg: #ffffff;
+    --text-primary: #2c3e50;
+    --text-muted: #6c757d;
+    --border-color: #dee2e6;
+}
+
+/* ── Layout ── */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--main-bg);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+.wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+    width: var(--sidebar-width);
+    min-height: 100vh;
+    background-color: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease;
+    overflow-y: auto;
+}
+
+.sidebar-brand {
+    padding: 1.5rem 1.25rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--sidebar-text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+.sidebar-brand:hover {
+    color: var(--sidebar-text);
+    text-decoration: none;
+}
+
+.sidebar-brand i {
+    font-size: 1.4rem;
+    color: #7ec8e3;
+}
+
+.sidebar-nav {
+    padding: 1rem 0;
+    flex: 1;
+}
+
+.nav-section-label {
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.45);
+    padding: 0.5rem 1.25rem 0.25rem;
+    margin-top: 0.5rem;
+}
+
+.sidebar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.8);
+    padding: 0.65rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.92rem;
+    border-radius: 0;
+    transition: background-color 0.2s, color 0.2s, padding-left 0.2s;
+    text-decoration: none;
+}
+
+.sidebar-nav .nav-link i {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.sidebar-nav .nav-link:hover {
+    background-color: var(--sidebar-hover);
+    color: #ffffff;
+    padding-left: 1.5rem;
+}
+
+.sidebar-nav .nav-link.active {
+    background-color: var(--sidebar-active);
+    color: #ffffff;
+    font-weight: 600;
+    border-left: 3px solid #7ec8e3;
+}
+
+/* ── Main Content ── */
+.main-content {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* ── Top Navbar ── */
+.top-navbar {
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.top-navbar .page-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--sidebar-bg);
+    margin: 0;
+}
+
+.top-navbar .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.sidebar-toggle {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    color: var(--sidebar-bg);
+    cursor: pointer;
+    padding: 0.25rem;
+}
+
+/* ── Content Area ── */
+.content-area {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+/* ── Cards ── */
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    background-color: var(--card-bg);
+    margin-bottom: 1.25rem;
+}
+
+.card-header {
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 10px 10px 0 0 !important;
+    padding: 0.9rem 1.25rem;
+    font-weight: 600;
+    color: var(--sidebar-bg);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.card-header i {
+    color: var(--sidebar-accent);
+}
+
+/* ── Stat Cards ── */
+.stat-card {
+    border-radius: 12px;
+    padding: 1.4rem 1.25rem;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.stat-card .stat-icon {
+    font-size: 2.5rem;
+    opacity: 0.75;
+}
+
+.stat-card .stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.stat-card .stat-label {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    margin-top: 0.25rem;
+}
+
+.stat-card-blue   { background: linear-gradient(135deg, #1a3a5c, #2d6a9f); }
+.stat-card-green  { background: linear-gradient(135deg, #1a7a4a, #28a745); }
+.stat-card-orange { background: linear-gradient(135deg, #b85c00, #fd7e14); }
+.stat-card-red    { background: linear-gradient(135deg, #8b0000, #dc3545); }
+
+/* ── Tables ── */
+.table {
+    font-size: 0.9rem;
+}
+
+.table thead th {
+    background-color: #eef2f7;
+    color: var(--sidebar-bg);
+    font-weight: 600;
+    border-bottom: 2px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f0f6ff;
+}
+
+/* ── Badges ── */
+/* Filer Status */
+.badge-active-filer   { background-color: #198754; color: #fff; }
+.badge-non-filer      { background-color: #dc3545; color: #fff; }
+.badge-late-filer     { background-color: #fd7e14; color: #fff; }
+.badge-exempt         { background-color: #6c757d; color: #fff; }
+
+/* Service Status */
+.badge-pending    { background-color: #fd7e14; color: #fff; }
+.badge-in-progress { background-color: #0dcaf0; color: #000; }
+.badge-completed  { background-color: #198754; color: #fff; }
+.badge-cancelled  { background-color: #6c757d; color: #fff; }
+
+/* ── Messages / Alerts ── */
+.messages-container {
+    padding: 0 1.5rem;
+}
+
+/* ── Buttons ── */
+.btn-primary {
+    background-color: var(--sidebar-accent);
+    border-color: var(--sidebar-accent);
+}
+
+.btn-primary:hover {
+    background-color: var(--sidebar-bg);
+    border-color: var(--sidebar-bg);
+}
+
+/* ── Responsive Sidebar ── */
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .sidebar-toggle {
+        display: block;
+    }
+
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 999;
+    }
+
+    .sidebar-overlay.show {
+        display: block;
+    }
+}
